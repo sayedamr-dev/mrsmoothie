@@ -169,22 +169,36 @@ a{color:var(--orange-d)}
 
 <div class="wrap">
 
-  <section class="card" id="tokenCard">
-    <h2>توكن GitHub</h2>
-    <p>الصق التوكن مرة واحدة بس. بيتحفظ على الموبايل ده لوحده، ومش بيتبعت لأي حتة غير GitHub.</p>
+  <section class="card" id="setupCard">
+    <h2>اعمل باسورد</h2>
+    <p>أول مرة بس. اختار باسورد للوحة الأسعار، وبيتحفظ مشفّر على الخادم. مفيش توكن ولا جيت هاب خالص.</p>
     <div class="field">
-      <label for="tok">التوكن (بيبدأ بـ github_pat_)</label>
-      <input type="password" id="tok" class="ltr" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="pw1">الباسورد الجديد</label>
+      <input type="password" id="pw1" class="ltr" autocomplete="new-password" spellcheck="false" autocapitalize="off">
+    </div>
+    <div class="field">
+      <label for="pw2">اكتبه تاني</label>
+      <input type="password" id="pw2" class="ltr" autocomplete="new-password" spellcheck="false" autocapitalize="off">
     </div>
     <div class="row">
-      <button class="btn-main" id="saveTok">تحقق واحفظ</button>
-      <button class="btn-ghost hide" id="forgetTok" style="flex:0 0 auto">امسحه</button>
+      <button class="btn-main" id="doSetup">احفظ الباسورد</button>
     </div>
-    <div class="msg" id="tokMsg"></div>
-    <div class="hint">
-      مش عارف تجيبه منين؟ من GitHub: Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token.
-      اختار الريبو <b>mrsmoothie</b> بس، وصلاحية <b>Contents: Read and write</b>.
+    <div class="msg" id="setupMsg"></div>
+    <div class="hint">خليه حاجة تفتكرها بسهولة. 6 حروف أو أرقام على الأقل.</div>
+  </section>
+
+  <section class="card" id="loginCard">
+    <h2>دخول المالك</h2>
+    <p>اكتب باسورد اللوحة وخلاص. بيتحفظ على الموبايل ده، فمش هتكتبه كل مرة.</p>
+    <div class="field">
+      <label for="pw">الباسورد</label>
+      <input type="password" id="pw" class="ltr" autocomplete="current-password" spellcheck="false" autocapitalize="off">
     </div>
+    <div class="row">
+      <button class="btn-main" id="doLogin">دخول</button>
+    </div>
+    <div class="msg" id="loginMsg"></div>
+    <div class="hint">نسيته؟ قوللي وأنا أعملك واحد جديد.</div>
   </section>
 
   <section id="editor" class="hide">
@@ -195,7 +209,7 @@ a{color:var(--orange-d)}
     <div class="msg" id="loadMsg"></div>
     <div id="sections"></div>
     <div class="fine" id="stamp"></div>
-    <div class="fine"><a href="#" id="showTok">تغيير التوكن</a></div>
+    <div class="fine"><a href="#" id="logout">خروج</a></div>
   </section>
 
 </div>
@@ -213,12 +227,11 @@ a{color:var(--orange-d)}
 (function(){
 'use strict';
 
-var OWNER='sayedamr-dev', REPO='mrsmoothie', FILE='menu.json', BRANCH='main';
-var API='https://api.github.com';
-var TKEY='ms-admin-token';
+var BACKEND='https://script.google.com/macros/s/AKfycbyOcyY6nvSsB3CvE1mJWfn0o4iURjUkoPkOBvchciihIL4CaHRy3mz0JV9CmFrFHryl/exec';
+var SKEY='ms-admin-session';
 var SITE='https://sayedamr-dev.github.io/mrsmoothie/';
 
-var state={token:localStorage.getItem(TKEY)||'',base:null,data:null,sha:null,loadedAt:null,rows:[],busy:false};
+var state={session:localStorage.getItem(SKEY)||'',configured:false,base:null,data:null,sha:null,loadedAt:null,rows:[],busy:false};
 
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -241,15 +254,14 @@ function fixDigits(s){
     .trim();
 }
 function msg(box,type,text){box.className='msg show '+type;box.textContent=text}
-function api(path,opts){
-  opts=opts||{};
-  var h={'Accept':'application/vnd.github+json','Authorization':'Bearer '+state.token};
-  if(opts.body)h['Content-Type']='application/json';
-  return fetch(API+path,{
-    method:opts.method||'GET',
-    headers:h,
-    body:opts.body?JSON.stringify(opts.body):undefined,
-    cache:'no-store'
+function api(action,payload){
+  var body=JSON.stringify(Object.assign({action:action,session:state.session||''},payload||{}));
+  return fetch(BACKEND,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:body,
+    cache:'no-store',
+    redirect:'follow'
   }).then(function(r){
     return r.text().then(function(t){
       var j=null;try{j=t?JSON.parse(t):null}catch(e){}
@@ -257,82 +269,128 @@ function api(path,opts){
     });
   },function(){return {status:0,ok:false,json:null}});
 }
+function status(){
+  return fetch(BACKEND+'?action=status',{cache:'no-store'})
+    .then(function(r){return r.json()})
+    .catch(function(){return null});
+}
 function why(res){
-  if(res.status===0)return 'مفيش نت، أو الشبكة قطعت. جرب تاني.';
-  if(res.status===401)return 'التوكن غلط أو انتهت صلاحيته. اعمل واحد جديد والصقه هنا.';
-  if(res.status===403)return 'GitHub رافض الطلب — يا التوكن مش معاه صلاحية كتابة، يا جربت كتير في وقت قصير. استنى شوية وجرب تاني.';
-  if(res.status===404)return 'مش لاقي الريبو أو الملف بالتوكن ده. اتأكد إن التوكن معمول لريبو mrsmoothie ومختار عليه Contents: Read and write.';
-  if(res.status===409)return 'حد تاني عدّل الملف قبلك. اضغط «تحديث» وهتجيب آخر نسخة، وبعدين عدّل تاني.';
-  if(res.status===422)return 'GitHub رفض الحفظ. اضغط «تحديث» وجرب تاني.';
-  return 'حصلت مشكلة (كود '+res.status+'). جرب تاني.';
+  var j=res&&res.json;
+  if(j&&j.err==='bad')return 'الباسورد غلط.';
+  if(j&&j.err==='short')return 'الباسورد لازم 6 حروف على الأقل.';
+  if(j&&j.err==='throttle')return 'جربت كتير غلط. استنى '+((j&&j.mins)||60)+' دقيقة وجرب تاني.';
+  if(j&&j.err==='not_setup')return 'لسه مفيش باسورد على الخادم. اعمله الأول.';
+  if(j&&j.err==='auth')return 'خلص وقت الدخول. ادخل الباسورد تاني.';
+  if(j&&j.err==='bad_menu')return 'الأسعار فيها حاجة مش مظبوطة، فمتحفظتش.';
+  if(j&&j.err==='read')return 'الخادم مش عارف يقرا المنيو من جيت هاب. جرب تاني بعد شوية.';
+  if(j&&j.err==='write')return 'الخادم مش عارف يحفظ على جيت هاب. جرب تاني بعد شوية.';
+  if(!res||res.status===0)return 'مفيش نت، أو الخادم مش رادّ. جرب تاني.';
+  return 'حصلت مشكلة (كود '+((res&&res.status)||0)+'). جرب تاني.';
 }
 
-/* ---------- التوكن ---------- */
+/* ---------- الدخول ---------- */
+function showGate(mode){
+  el('setupCard').className=(mode==='setup')?'card':'card hide';
+  el('loginCard').className=(mode==='login')?'card':'card hide';
+  el('editor').className='hide';
+  el('bar').className='bar hide';
+  el('status').className='pill no';
+  el('status').textContent='مش متوصل';
+}
 function setConnected(on){
   el('status').className='pill '+(on?'ok':'no');
   el('status').textContent=on?'متوصل':'مش متوصل';
   el('editor').className=on?'':'hide';
-  el('tokenCard').className=on?'card hide':'card';
-  el('forgetTok').className=(on||state.token)?'btn-ghost':'btn-ghost hide';
   el('bar').className=on?'bar':'bar hide';
+  if(on){el('setupCard').className='card hide';el('loginCard').className='card hide'}
 }
-function verifyToken(tok){
-  state.token=tok;
-  return api('/repos/'+OWNER+'/'+REPO).then(function(res){
-    if(!res.ok)throw new Error(why(res));
-    var p=(res.json&&res.json.permissions)||{};
-    if(!p.push)throw new Error('التوكن شغال بس مش معاه صلاحية كتابة. لازم يكون فيه Contents: Read and write على ريبو mrsmoothie.');
-    return true;
-  });
+function enter(session){
+  state.session=session;
+  localStorage.setItem(SKEY,session);
+  setConnected(true);
+  return loadMenu();
 }
-el('saveTok').onclick=function(){
-  var t=el('tok').value.trim();
-  if(!t){msg(el('tokMsg'),'err','الصق التوكن الأول.');return}
-  var box=el('tokMsg');
-  msg(box,'warn','بجرب التوكن...');
-  el('saveTok').disabled=true;
-  verifyToken(t).then(function(){
-    localStorage.setItem(TKEY,t);
-    el('tok').value='';
-    msg(box,'ok','التوكن شغال.');
-    setConnected(true);
-    return loadMenu().catch(function(){});
+el('doLogin').onclick=function(){
+  if(state.busy)return;
+  var box=el('loginMsg'),pw=el('pw').value;
+  if(!pw){msg(box,'err','اكتب الباسورد الأول.');return}
+  msg(box,'warn','بدقق...');
+  state.busy=true;
+  el('doLogin').disabled=true;
+  api('login',{password:pw}).then(function(res){
+    var j=res&&res.json;
+    if(!j||!j.ok){
+      if(j&&j.err==='not_setup'){state.configured=false;showGate('setup');return}
+      msg(box,'err',why(res));
+      return;
+    }
+    el('pw').value='';
+    return enter(j.session).catch(function(e){msg(box,'err',(e&&e.message)||why(res))});
   }).catch(function(e){
-    msg(box,'err',(e&&e.message)||'مش عارف أتحقق من التوكن.');
-  }).then(function(){el('saveTok').disabled=false});
+    msg(box,'err',(e&&e.message)||'مش عارف أدخل.');
+  }).then(function(){state.busy=false;el('doLogin').disabled=false});
 };
-el('showTok').onclick=function(e){
+el('doSetup').onclick=function(){
+  if(state.busy)return;
+  var box=el('setupMsg'),a=el('pw1').value,b=el('pw2').value;
+  if(a.length<6){msg(box,'err','خلي الباسورد 6 حروف أو أرقام على الأقل.');return}
+  if(a!==b){msg(box,'err','الباسوردين مش زي بعض.');return}
+  msg(box,'warn','بحفظ...');
+  state.busy=true;
+  el('doSetup').disabled=true;
+  api('setup',{password:a}).then(function(res){
+    var j=res&&res.json;
+    if(!j||!j.ok){
+      if(j&&j.err==='already'){state.configured=true;showGate('login');return}
+      msg(box,'err',why(res));
+      return;
+    }
+    el('pw1').value='';el('pw2').value='';
+    return enter(j.session).catch(function(e){msg(box,'err',(e&&e.message)||why(res))});
+  }).catch(function(e){
+    msg(box,'err',(e&&e.message)||'مش عارف أحفظ الباسورد.');
+  }).then(function(){state.busy=false;el('doSetup').disabled=false});
+};
+el('logout').onclick=function(e){
   e.preventDefault();
-  el('tokenCard').className='card';
-  el('forgetTok').className='btn-ghost';
-  el('tok').focus();
-  window.scrollTo({top:0,behavior:'smooth'});
-};
-el('forgetTok').onclick=function(){
-  if(!confirm('تمسح التوكن من الموبايل ده؟ هتحتاج تلصقه تاني في المرة الجاية.'))return;
-  localStorage.removeItem(TKEY);
-  state.token='';state.base=null;state.data=null;state.sha=null;
+  if(!confirm('تخرج من اللوحة؟ هتحتاج الباسورد تاني في المرة الجاية.'))return;
+  api('logout',{}).then(function(){},function(){});
+  state.session='';localStorage.removeItem(SKEY);
+  state.base=null;state.data=null;state.sha=null;
   el('sections').innerHTML='';
-  setConnected(false);
+  el('loadMsg').className='msg';
+  el('pw').value='';
+  msg(el('loginMsg'),'ok','خارج.');
+  showGate('login');
 };
 
 /* ---------- تحميل ---------- */
 function loadMenu(){
   var box=el('loadMsg');
   msg(box,'warn','بجيب آخر نسخة من الأسعار...');
-  return api('/repos/'+OWNER+'/'+REPO+'/contents/'+FILE+'?ref='+BRANCH).then(function(res){
-    if(!res.ok)throw new Error(why(res));
-    var arr=JSON.parse(fromB64(res.json.content||''));
+  return api('menu').then(function(res){
+    var j=res&&res.json;
+    if(!j||!j.ok){
+      if(j&&j.err==='auth'){
+        state.session='';localStorage.removeItem(SKEY);
+        showGate('login');
+        msg(el('loginMsg'),'err','خلص وقت الدخول. ادخل الباسورد تاني.');
+        throw new Error('خلص وقت الدخول.');
+      }
+      throw new Error(why(res));
+    }
+    var arr=j.menu;
     if(!Array.isArray(arr)||!arr.length)throw new Error('ملف المنيو مش مظبوط.');
     state.base=arr;
     state.data=JSON.parse(JSON.stringify(arr));
-    state.sha=res.json.sha;
+    state.sha=j.sha;
     state.loadedAt=new Date();
     box.className='msg';
+    setConnected(true);
     render();
   }).catch(function(e){
     msg(box,'err',(e&&e.message)||'مش عارف أجيب المنيو.');
-    if(!state.data){setConnected(false);el('forgetTok').className='btn-ghost'}
+    if(!state.data)msg(el('loginMsg'),'err',(e&&e.message)||'مش عارف أجيب المنيو.');
     throw e;
   });
 }
@@ -668,14 +726,18 @@ function commit(changes){
   var out=assemble();
   var json=JSON.stringify(out,null,2)+'\n';
   openSheet('<h2>بتحفظ...</h2><p class="sub">متفصلش الصفحة.</p>');
-  api('/repos/'+OWNER+'/'+REPO+'/contents/'+FILE,{
-    method:'PUT',
-    body:{message:'تحديث الأسعار من لوحة الأسعار',content:toB64(json),branch:BRANCH,sha:state.sha}
-  }).then(function(res){
-    if(!res.ok)throw new Error(why(res));
-    var sha=(res.json&&res.json.commit&&res.json.commit.sha)||'';
-    var url=(res.json&&res.json.commit&&res.json.commit.html_url)||'';
-    state.sha=(res.json&&res.json.content&&res.json.content.sha)||state.sha;
+  api('save',{menu:out}).then(function(res){
+    var j=res&&res.json;
+    if(!j||!j.ok){
+      if(j&&j.err==='auth'){
+        state.session='';localStorage.removeItem(SKEY);
+        showGate('login');
+        msg(el('loginMsg'),'err','خلص وقت الدخول. ادخل الباسورد تاني وبعدها احفظ تاني.');
+      }
+      throw new Error(why(res));
+    }
+    var sha=j.sha||'';
+    var url=j.url||'';
     state.base=out;
     state.data=JSON.parse(JSON.stringify(out));
     state.loadedAt=new Date();
@@ -726,18 +788,17 @@ window.addEventListener('beforeunload',function(e){
 });
 
 /* ---------- البدء ---------- */
-if(state.token){
-  verifyToken(state.token).then(function(){
-    setConnected(true);
-    return loadMenu();
-  }).catch(function(e){
-    msg(el('tokMsg'),'err',(e&&e.message)||'التوكن المحفوظ مش شغال — الصق واحد جديد.');
-    state.token='';
-    setConnected(false);
-  });
-}else{
-  setConnected(false);
-}
+showGate('login');
+status().then(function(st){
+  if(!st||!st.ok){
+    msg(el('loginMsg'),'err','الخادم مش رادّ دلوقتي. جرب تحديث الصفحة بعد شوية.');
+    return;
+  }
+  state.configured=!!st.configured;
+  if(!state.configured){showGate('setup');return}
+  if(!state.session){showGate('login');return}
+  loadMenu().catch(function(){});
+});
 })();
 </script>
 </body>
