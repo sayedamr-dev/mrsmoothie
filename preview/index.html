@@ -134,11 +134,11 @@
   }
   function mkSmoke(seed){
     var p = {
-      x: G.cx + rand(-0.40,0.40)*G.hwRim,
+      x: G.cx + rand(-0.34,0.34)*G.hwRim,
       y: G.surfaceY - rand(0,H*1.05),
-      vy: rand(0.45,1.15), vx: rand(-0.16,0.06),
-      r: rand(10,28), grow: rand(0.09,0.26),
-      a: rand(0.16,0.34), life:0, max: rand(2.2,4.4), seed: rand(0,6.28)
+      vy: rand(0.50,1.20), vx: rand(-0.12,0.08),
+      r: rand(12,32), grow: rand(0.10,0.28),
+      a: rand(0.22,0.42), life:0, max: rand(2.2,4.4), seed: rand(0,6.28)
     };
     if(seed) p.life = rand(0,p.max);
     return p;
@@ -322,7 +322,7 @@
     }
     function widthAt(s){
       // thick where it leaves the spout, narrow through the fall, spreading at impact
-      var w = w0 * (0.92 + 0.30*s);
+      var w = w0 * (0.92 + 0.30*s) * (1 + 0.10*Math.sin(s*11 + T*2.2));
       if(s > 0.72) w *= 1 + (s-0.72)*1.5;
       return w;
     }
@@ -355,8 +355,8 @@
     ctx.lineJoin = 'round';
 
     // warm halo
-    ctx.globalAlpha = 0.30;
-    ribbon(2.0, 0);
+    ctx.globalAlpha = 0.20;
+    ribbon(1.7, 0);
     ctx.fillStyle = 'rgba(255,146,86,0.55)';
     ctx.fill();
     ctx.globalAlpha = 1;
