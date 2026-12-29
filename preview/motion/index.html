@@ -249,11 +249,85 @@
   .foot b{display:block; font-size:14px; margin-bottom:4px}
   .foot span{font-size:11.5px; opacity:.8}
 
+  /* ---------------- preparation: the drink being made, over the photo ---------------- */
+  .art .pour{position:absolute; left:50%; top:-10%; width:11px; height:48%; margin-left:-5.5px;
+    z-index:4; opacity:0; transform-origin:50% 0; border-radius:0 0 50% 50%;
+    clip-path:polygon(24% 0, 76% 0, 60% 88%, 50% 100%, 40% 88%);
+    background:linear-gradient(180deg, rgba(255,255,255,.9), var(--c1,#ffb478) 12%, var(--c2,#e2543f) 64%, rgba(255,255,255,0));
+    box-shadow:inset 2px 0 3px rgba(255,255,255,.75), inset -2px 0 3px rgba(80,40,20,.25);
+    filter:drop-shadow(0 0 1.5px rgba(70,40,20,.45))}
+  .art .pour.thin{width:8px; margin-left:-4px}
+  .art .pour.thick{width:16px; margin-left:-8px; border-radius:0 0 45% 45%}
+  .card.live .art .pour{animation:pourStream 7s cubic-bezier(.42,0,.58,1) infinite;
+    animation-delay:var(--pd,0s)}
+  @keyframes pourStream{
+    0%{opacity:0; transform:scaleY(.05)}
+    7%{opacity:.95; transform:scaleY(.35)}
+    16%{opacity:.95; transform:scaleY(1)}
+    31%{opacity:.95; transform:scaleY(1)}
+    36%,100%{opacity:0; transform:scaleY(1)}
+  }
+
+  .art .splash{position:absolute; left:50%; top:37%; width:19%; height:4.5%; margin-left:-9.5%;
+    border-radius:50%; z-index:4; opacity:0; transform:scale(.3);
+    background:radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.7), var(--c1,#ffb478) 62%, rgba(255,255,255,0) 80%)}
+  .card.live .art .splash{animation:pourSplash 7s ease-out infinite; animation-delay:var(--pd,0s)}
+  @keyframes pourSplash{
+    0%,12%{opacity:0; transform:scale(.25)}
+    20%{opacity:.8; transform:scale(.7)}
+    28%{opacity:.45; transform:scale(1)}
+    36%,100%{opacity:0; transform:scale(1.12)}
+  }
+
+  .art .icedrop{position:absolute; top:-13%; width:11%; height:11%; border-radius:2.5px; z-index:4;
+    background:linear-gradient(150deg, rgba(255,255,255,.9), rgba(255,255,255,.35));
+    border:1px solid rgba(255,255,255,.95); opacity:0;
+    box-shadow:inset 1px 1px 2px rgba(255,255,255,.9)}
+  .art .icedrop.d1{left:44%}
+  .art .icedrop.d2{left:53%; width:9%; height:9%}
+  .card.live .art .icedrop{animation:iceDrop 7s cubic-bezier(.45,0,.85,.55) infinite;
+    animation-delay:var(--pd,0s)}
+  .card.live .art .icedrop.d2{animation-delay:calc(var(--pd,0s) + .22s)}
+  @keyframes iceDrop{
+    0%{opacity:0; transform:translate3d(0,0,0) rotate(-10deg)}
+    3%{opacity:1; transform:translate3d(0,0,0) rotate(-10deg)}
+    15%{opacity:1; transform:translate3d(0,440%,0) rotate(9deg)}
+    19%{opacity:1; transform:translate3d(0,395%,0) rotate(3deg)}
+    24%{opacity:1; transform:translate3d(0,425%,0) rotate(5deg)}
+    32%,100%{opacity:0; transform:translate3d(0,425%,0) rotate(5deg)}
+  }
+
+  .art .drizzle{position:absolute; left:24%; right:24%; top:30%; height:9%; z-index:4; opacity:0;
+    border-radius:0 0 45% 45%; transform-origin:50% 0;
+    background:linear-gradient(180deg, rgba(255,255,255,0), var(--c1,#f0c45d) 32%, var(--c2,#b5762e))}
+  .card.live .art .drizzle{animation:drizzleDown 7s ease-in-out infinite; animation-delay:var(--pd,0s)}
+  @keyframes drizzleDown{
+    0%,7%{opacity:0; transform:scaleY(.08)}
+    17%{opacity:.9; transform:scaleY(.45)}
+    33%{opacity:.85; transform:scaleY(1)}
+    45%,100%{opacity:0; transform:scaleY(1)}
+  }
+
+  .art .crumb{position:absolute; width:7px; height:7px; border-radius:50%; z-index:4; opacity:0;
+    background:radial-gradient(circle at 36% 32%, #ffe3a8, var(--c1,#f0c45d) 60%, var(--c2,#b5762e))}
+  .art .crumb.c1{left:40%}
+  .art .crumb.c2{left:56%; width:6px; height:6px}
+  .card.live .art .crumb{animation:crumbFall 7s ease-in infinite; animation-delay:var(--pd,0s)}
+  .card.live .art .crumb.c2{animation-delay:calc(var(--pd,0s) + .5s)}
+  @keyframes crumbFall{
+    0%,5%{opacity:0; transform:translate3d(0,0,0) scale(.8)}
+    8%{opacity:.95}
+    28%{opacity:.9; transform:translate3d(0,900%,0) scale(.9)}
+    34%,100%{opacity:0; transform:translate3d(0,950%,0) scale(.9)}
+  }
+
   @media (prefers-reduced-motion: reduce){
     .card.live .art .ph.on, .card.live .art .psheen, .card.live .art .psheen::before,
     .fall, .halo, .sheen, .sheen::before, .slogan, .foot .glint,
     .card.live .art i, .card.live .art .steam, .card.live .art .ice,
-    .card.live .art .bub, .card.live .art .leaf, .card.live .art .citrus{animation:none !important}
+    .card.live .art .bub, .card.live .art .leaf, .card.live .art .citrus,
+    .card.live .art .pour, .card.live .art .splash, .card.live .art .icedrop,
+    .card.live .art .drizzle, .card.live .art .crumb{animation:none !important}
     .card{opacity:1; transform:none}
   }
 </style>
@@ -359,6 +433,11 @@ var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)')
     'waffle':['leaf'], 'crepe':['leaf'], 'salad':['leaf'], 'bowl':['leaf'],
     'parfait':['ice'], 'layers':['leaf'], 'sundae':['bub'], 'mocha':['steam'], 'latte':['steam']
   };
+  var prepFor = {
+    'ice-coffee':'iced', 'smoothie':'smoothie', 'milkshake':'smoothie',
+    'herbs':'hot', 'hot-drinks':'hot', 'fresh-juices':'juice',
+    'belila':'crumb', 'rice-pudding':'crumb', 'fruit-salad':'crumb', 'waffle':'drizzle'
+  };
   SECTIONS.forEach(function(sec, si){
     var block = document.createElement('section');
     block.className = 'block';
@@ -388,6 +467,16 @@ var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)')
                ' onload="this.classList.add(&quot;on&quot;)" onerror="this.remove()">' +
                '<span class="psheen"></span>';
       }
+      var prep = prepFor[sec.slug] ||
+        (extras.indexOf('steam') >= 0 ? 'hot' : extras.indexOf('ice') >= 0 ? 'iced' : 'juice');
+      card.style.setProperty('--pd', ((ii % 5) * 0.42).toFixed(2) + 's');
+      if(prep === 'hot' || prep === 'iced' || prep === 'juice' || prep === 'smoothie'){
+        var pk = prep === 'smoothie' ? ' thick' : (prep === 'juice' ? ' thin' : '');
+        art += '<i class="pour' + pk + '"></i><i class="splash"></i>';
+      }
+      if(prep === 'iced') art += '<i class="icedrop d1"></i><i class="icedrop d2"></i>';
+      if(prep === 'drizzle') art += '<i class="drizzle"></i>';
+      if(prep === 'crumb') art += '<i class="crumb c1"></i><i class="crumb c2"></i>';
       if(extras.indexOf('steam') >= 0) art += '<i class="steam"></i><i class="steam s2"></i><i class="steam s3"></i>';
       if(extras.indexOf('ice') >= 0) art += '<i class="ice i1"></i><i class="ice i2"></i>';
       if(extras.indexOf('bub') >= 0) art += '<i class="bub"></i><i class="bub b2"></i><i class="bub b3"></i>';
