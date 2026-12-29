@@ -203,7 +203,7 @@
   .sheet-bg{position:fixed; inset:0; background:rgba(43,23,16,.45); opacity:0; pointer-events:none;
     transition:opacity .25s ease; z-index:60}
   .sheet-bg.on{opacity:1; pointer-events:auto}
-  .sheet{position:fixed; inset-inline:0; bottom:0; z-index:61; background:#fffdf8;
+  .sheet{position:fixed; inset-inline:0; bottom:0; z-index:61; background:#fffdf8; max-height:90vh; overflow-y:auto;
     border-radius:22px 22px 0 0; padding:16px 16px 22px; transform:translateY(110%);
     transition:transform .32s cubic-bezier(.22,.9,.28,1); max-height:76vh; overflow:auto}
   .sheet.on{transform:translateY(0)}
@@ -220,16 +220,16 @@
 
   /* ---------------- order sheet: takeaway / dine-in + table number ---------------- */
   .sheet .ordtype{display:flex; gap:8px; margin:12px 0 2px}
-  .sheet .ordtype button{flex:1; border:1.5px solid var(--line); background:#fff; border-radius:12px;
+  .sheet .ordtype button{flex:1; border:1.5px solid var(--line); background:#fff; border-radius:12px; padding-inline:6px;
     padding:13px 8px; font:inherit; font-size:13px; font-weight:800; color:var(--ink)}
   .sheet .ordtype button.on{border-color:var(--brand); background:#fff1ec; color:var(--brand)}
-  .sheet .tbl{display:none; margin-top:12px}
-  .sheet .tbl.on{display:block}
-  .sheet .tbl label{display:block; font-size:11.5px; font-weight:800; color:var(--ink2); margin-bottom:6px}
-  .sheet .tbl input{width:100%; border:1.5px solid var(--line); background:#fff; border-radius:12px;
+  .sheet .fld{display:none; margin-top:12px}
+  .sheet .fld.on{display:block}
+  .sheet .fld label{display:block; font-size:11.5px; font-weight:800; color:var(--ink2); margin-bottom:6px}
+  .sheet .fld input{width:100%; border:1.5px solid var(--line); background:#fff; border-radius:12px;
     padding:12px; font:inherit; font-size:18px; font-weight:800; color:var(--ink); text-align:center;
     letter-spacing:2px}
-  .sheet .tbl input:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(224,86,63,.12)}
+  .sheet .fld input:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(224,86,63,.12)}
   .sheet .sum{margin-top:12px; border-top:1px solid var(--line); padding-top:9px}
   .sheet .sum .ln{display:flex; justify-content:space-between; gap:10px; font-size:11.5px; padding:2.5px 0}
   .sheet .sum .ln b{font-weight:800; white-space:nowrap}
@@ -386,16 +386,30 @@
   <h3>تأكيد الطلب</h3>
   <p class="sub">نوع الطلب</p>
   <div class="ordtype" id="otype">
-    <button type="button" data-t="take" class="on">تيك اواي</button>
     <button type="button" data-t="dine">صالة</button>
+    <button type="button" data-t="deliver">توصيل</button>
+    <button type="button" data-t="take" class="on">تيك اواي</button>
   </div>
-  <div class="tbl" id="otbl">
+  <div class="fld on" id="ofname">
+    <label for="ofnamein">اسم العميل</label>
+    <input id="ofnamein" type="text" autocomplete="name" enterkeyhint="next" placeholder="الاسم">
+  </div>
+  <div class="fld" id="ofphone">
+    <label for="ofphonein">رقم التليفون</label>
+    <input id="ofphonein" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next"
+           maxlength="14" placeholder="01xxxxxxxxx">
+  </div>
+  <div class="fld" id="ofaddr">
+    <label for="ofaddrin">المكان</label>
+    <input id="ofaddrin" type="text" autocomplete="street-address" enterkeyhint="done" placeholder="العنوان بالتفصيل">
+  </div>
+  <div class="fld" id="otbl">
     <label for="otblin">رقم الترابيزة</label>
     <input id="otblin" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off"
            maxlength="3" pattern="[0-9]*" placeholder="٧">
   </div>
   <div class="sum" id="osum"></div>
-  <p class="err" id="oerr">اكتب رقم الترابيزة الأول</p>
+  <p class="err" id="oerr"></p>
   <button class="addbtn" id="osend">ابعت الطلب على واتساب</button>
 </div>
 
@@ -595,6 +609,26 @@ document.getElementById('shAdd').addEventListener('click', function(){
 });
 /* ---------- order sheet: takeaway / dine-in, table number, WhatsApp message ---------- */
 var tblIn = document.getElementById('otblin');
+var nameIn = document.getElementById('ofnamein');
+var phoneIn = document.getElementById('ofphonein');
+var addrIn = document.getElementById('ofaddrin');
+var OTYPES = {dine:{label:'صالة', name:1, table:1}, deliver:{label:'توصيل', name:1, phone:1, addr:1}, take:{label:'تيك اواي', name:1, phone:1}};
+function syncFields(){
+  var t = OTYPES[otype] || OTYPES.take;
+  document.getElementById('ofname').classList.toggle('on', !!t.name);
+  document.getElementById('ofphone').classList.toggle('on', !!t.phone);
+  document.getElementById('ofaddr').classList.toggle('on', !!t.addr);
+  document.getElementById('otbl').classList.toggle('on', !!t.table);
+  document.getElementById('oerr').classList.remove('on');
+}
+function missingField(){
+  var t = OTYPES[otype] || OTYPES.take;
+  if(t.name && !nameIn.value.trim()) return {msg:'اكتب اسم العميل الأول', el:nameIn};
+  if(t.phone && !phoneIn.value.trim()) return {msg:'اكتب رقم التليفون الأول', el:phoneIn};
+  if(t.addr && !addrIn.value.trim()) return {msg:'اكتب المكان الأول', el:addrIn};
+  if(t.table && !tblIn.value) return {msg:'اكتب رقم الترابيزة الأول', el:tblIn};
+  return null;
+}
 function renderOrder(){
   var box = document.getElementById('osum');
   box.innerHTML = '';
@@ -608,13 +642,16 @@ function renderOrder(){
   tot.className = 'tot';
   tot.innerHTML = '<span>الإجمالي</span><span>' + money(cart.total) + '</span>';
   box.appendChild(tot);
-  document.getElementById('otbl').classList.toggle('on', otype === 'dine');
-  document.getElementById('oerr').classList.remove('on');
+  syncFields();
 }
 function orderText(){
+  var t = OTYPES[otype] || OTYPES.take;
   var L = ['طلب جديد من مستر سموذي'];
-  L.push('النوع: ' + (otype === 'dine' ? 'صالة' : 'تيك اواي'));
-  if(otype === 'dine') L.push('رقم الترابيزة: ' + tblIn.value);
+  L.push('النوع: ' + t.label);
+  if(t.name) L.push('الاسم: ' + nameIn.value.trim());
+  if(t.phone) L.push('التليفون: ' + phoneIn.value.trim());
+  if(t.addr) L.push('المكان: ' + addrIn.value.trim());
+  if(t.table) L.push('رقم الترابيزة: ' + tblIn.value);
   L.push('');
   cart.lines.forEach(function(l){
     L.push('\u2022 ' + l.q + '\u00d7 ' + l.n + (l.s ? ' ' + l.s : '') + ' \u00b7 ' + money(l.p * l.q));
@@ -628,9 +665,9 @@ Array.prototype.forEach.call(document.querySelectorAll('#otype button'), functio
     otype = b.getAttribute('data-t');
     Array.prototype.forEach.call(document.querySelectorAll('#otype button'), function(x){ x.classList.remove('on'); });
     b.classList.add('on');
-    document.getElementById('otbl').classList.toggle('on', otype === 'dine');
-    document.getElementById('oerr').classList.remove('on');
-    if(otype === 'dine'){ setTimeout(function(){ tblIn.focus(); }, 280); }
+    syncFields();
+    var t = OTYPES[otype];
+    if(t.name && !nameIn.value.trim()){ setTimeout(function(){ nameIn.focus(); }, 280); }
   });
 });
 tblIn.addEventListener('input', function(){
@@ -641,6 +678,9 @@ tblIn.addEventListener('input', function(){
   if(v !== tblIn.value) tblIn.value = v;
   document.getElementById('oerr').classList.remove('on');
 });
+[phoneIn, addrIn, nameIn].forEach(function(el){
+  el.addEventListener('input', function(){ document.getElementById('oerr').classList.remove('on'); });
+});
 document.getElementById('obg').addEventListener('click', function(){
   document.getElementById('obg').classList.remove('on');
   document.getElementById('osheet').classList.remove('on');
@@ -650,9 +690,12 @@ document.getElementById('oclose').addEventListener('click', function(){
   document.getElementById('osheet').classList.remove('on');
 });
 document.getElementById('osend').addEventListener('click', function(){
-  if(otype === 'dine' && !tblIn.value){
-    document.getElementById('oerr').classList.add('on');
-    tblIn.focus();
+  var miss = missingField();
+  if(miss){
+    var err = document.getElementById('oerr');
+    err.textContent = miss.msg;
+    err.classList.add('on');
+    miss.el.focus();
     return;
   }
   window.location.href = 'https://wa.me/201515973787?text=' + encodeURIComponent(orderText());
