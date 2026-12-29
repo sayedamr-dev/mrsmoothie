@@ -207,16 +207,36 @@
     border-radius:22px 22px 0 0; padding:16px 16px 22px; transform:translateY(110%);
     transition:transform .32s cubic-bezier(.22,.9,.28,1); max-height:76vh; overflow:auto}
   .sheet.on{transform:translateY(0)}
-  .sheet h3{margin:2px 0 4px; font-size:17px}
+  .sheet h3{margin:2px 0 4px; font-size:17px; padding-inline-start:34px}
   .sheet .prices{display:flex; gap:8px; margin:12px 0}
   .sheet .prices button{flex:1; border:1.5px solid var(--line); background:#fff; border-radius:12px;
     padding:11px 8px; font:inherit; font-size:12px; font-weight:800; color:var(--ink)}
   .sheet .prices button.on{border-color:var(--brand); background:#fff1ec; color:var(--brand)}
-  .sheet .addbtn{width:100%; border:0; border-radius:14px; padding:14px; font:inherit;
+  .sheet .addbtn{width:100%; margin-top:12px; border:0; border-radius:14px; padding:14px; font:inherit;
     font-size:13px; font-weight:800; color:#fff; background:linear-gradient(180deg,#ff8a5c,#e0563f);
     box-shadow:0 8px 18px rgba(224,86,63,.28)}
   .sheet .close{position:absolute; inset-inline-start:14px; top:14px; border:0; background:#f3e6d3;
     width:28px; height:28px; border-radius:50%; font-size:15px; color:#7a5636}
+
+  /* ---------------- order sheet: takeaway / dine-in + table number ---------------- */
+  .sheet .ordtype{display:flex; gap:8px; margin:12px 0 2px}
+  .sheet .ordtype button{flex:1; border:1.5px solid var(--line); background:#fff; border-radius:12px;
+    padding:13px 8px; font:inherit; font-size:13px; font-weight:800; color:var(--ink)}
+  .sheet .ordtype button.on{border-color:var(--brand); background:#fff1ec; color:var(--brand)}
+  .sheet .tbl{display:none; margin-top:12px}
+  .sheet .tbl.on{display:block}
+  .sheet .tbl label{display:block; font-size:11.5px; font-weight:800; color:var(--ink2); margin-bottom:6px}
+  .sheet .tbl input{width:100%; border:1.5px solid var(--line); background:#fff; border-radius:12px;
+    padding:12px; font:inherit; font-size:18px; font-weight:800; color:var(--ink); text-align:center;
+    letter-spacing:2px}
+  .sheet .tbl input:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(224,86,63,.12)}
+  .sheet .sum{margin-top:12px; border-top:1px solid var(--line); padding-top:9px}
+  .sheet .sum .ln{display:flex; justify-content:space-between; gap:10px; font-size:11.5px; padding:2.5px 0}
+  .sheet .sum .ln b{font-weight:800; white-space:nowrap}
+  .sheet .sum .tot{display:flex; justify-content:space-between; font-size:12.5px; font-weight:800;
+    border-top:1px dashed var(--line); margin-top:7px; padding-top:8px}
+  .sheet .err{display:none; font-size:11.5px; font-weight:800; color:var(--brand); margin:9px 0 0}
+  .sheet .err.on{display:block}
 
   /* ---------------- footer ---------------- */
   .foot{position:relative; overflow:hidden; margin:18px 12px 0; border-radius:20px;
@@ -284,6 +304,25 @@
   <p class="sub" id="shCat">—</p>
   <div class="prices" id="shPrices"></div>
   <button class="addbtn" id="shAdd">ضيفه للسلة</button>
+</div>
+
+<div class="sheet-bg" id="obg"></div>
+<div class="sheet" id="osheet">
+  <button class="close" id="oclose">×</button>
+  <h3>تأكيد الطلب</h3>
+  <p class="sub">نوع الطلب</p>
+  <div class="ordtype" id="otype">
+    <button type="button" data-t="take" class="on">تيك اواي</button>
+    <button type="button" data-t="dine">صالة</button>
+  </div>
+  <div class="tbl" id="otbl">
+    <label for="otblin">رقم الترابيزة</label>
+    <input id="otblin" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off"
+           maxlength="3" pattern="[0-9]*" placeholder="٧">
+  </div>
+  <div class="sum" id="osum"></div>
+  <p class="err" id="oerr">اكتب رقم الترابيزة الأول</p>
+  <button class="addbtn" id="osend">ابعت الطلب على واتساب</button>
 </div>
 
 <script>
@@ -417,9 +456,10 @@ var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)')
 })();
 
 /* ---------- cart + sheet ---------- */
-var cart = {n:0, total:0};
+var cart = {n:0, total:0, lines:[]};
 var cur = null;
-function money(v){ return v + ' ج.م'; }
+var otype = 'take';
+function money(v){ return '\u200e' + v + ' ج.م'; }
 function openSheet(sec, it, card){
   cur = {sec:sec, it:it, card:card, size:0};
   document.getElementById('shName').textContent = it.n;
@@ -449,6 +489,12 @@ document.getElementById('sclose').addEventListener('click', closeSheet);
 document.getElementById('shAdd').addEventListener('click', function(){
   if(!cur) return;
   var price = (cur.it.p && cur.it.p[cur.size||0]) || 0;
+  var sizeName = (cur.it.p && cur.it.p.length > 1) ? (cur.size ? 'كبير' : 'وسط') : '';
+  var line = null;
+  for(var i=0;i<cart.lines.length;i++){
+    if(cart.lines[i].n === cur.it.n && cart.lines[i].s === sizeName){ line = cart.lines[i]; break; }
+  }
+  if(line){ line.q++; } else { cart.lines.push({n:cur.it.n, s:sizeName, p:price, q:1}); }
   cart.n++; cart.total += price;
   var c = document.getElementById('cart');
   c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
@@ -458,8 +504,75 @@ document.getElementById('shAdd').addEventListener('click', function(){
   cur.card.classList.remove('glow'); void cur.card.offsetWidth; cur.card.classList.add('glow');
   closeSheet();
 });
+/* ---------- order sheet: takeaway / dine-in, table number, WhatsApp message ---------- */
+var tblIn = document.getElementById('otblin');
+function renderOrder(){
+  var box = document.getElementById('osum');
+  box.innerHTML = '';
+  cart.lines.forEach(function(l){
+    var row = document.createElement('div');
+    row.className = 'ln';
+    row.innerHTML = '<span>' + l.q + '\u00d7 ' + l.n + (l.s ? ' ' + l.s : '') + '</span><b>' + money(l.p * l.q) + '</b>';
+    box.appendChild(row);
+  });
+  var tot = document.createElement('div');
+  tot.className = 'tot';
+  tot.innerHTML = '<span>الإجمالي</span><span>' + money(cart.total) + '</span>';
+  box.appendChild(tot);
+  document.getElementById('otbl').classList.toggle('on', otype === 'dine');
+  document.getElementById('oerr').classList.remove('on');
+}
+function orderText(){
+  var L = ['طلب جديد من مستر سموذي'];
+  L.push('النوع: ' + (otype === 'dine' ? 'صالة' : 'تيك اواي'));
+  if(otype === 'dine') L.push('رقم الترابيزة: ' + tblIn.value);
+  L.push('');
+  cart.lines.forEach(function(l){
+    L.push('\u2022 ' + l.q + '\u00d7 ' + l.n + (l.s ? ' ' + l.s : '') + ' \u00b7 ' + money(l.p * l.q));
+  });
+  L.push('');
+  L.push('الإجمالي: ' + money(cart.total));
+  return L.join('\n');
+}
+Array.prototype.forEach.call(document.querySelectorAll('#otype button'), function(b){
+  b.addEventListener('click', function(){
+    otype = b.getAttribute('data-t');
+    Array.prototype.forEach.call(document.querySelectorAll('#otype button'), function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    document.getElementById('otbl').classList.toggle('on', otype === 'dine');
+    document.getElementById('oerr').classList.remove('on');
+    if(otype === 'dine'){ setTimeout(function(){ tblIn.focus(); }, 280); }
+  });
+});
+tblIn.addEventListener('input', function(){
+  var v = tblIn.value
+    .replace(/[\u0660-\u0669]/g, function(d){ return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); })
+    .replace(/[\u06f0-\u06f9]/g, function(d){ return String('\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9'.indexOf(d)); })
+    .replace(/[^0-9]/g, '');
+  if(v !== tblIn.value) tblIn.value = v;
+  document.getElementById('oerr').classList.remove('on');
+});
+document.getElementById('obg').addEventListener('click', function(){
+  document.getElementById('obg').classList.remove('on');
+  document.getElementById('osheet').classList.remove('on');
+});
+document.getElementById('oclose').addEventListener('click', function(){
+  document.getElementById('obg').classList.remove('on');
+  document.getElementById('osheet').classList.remove('on');
+});
+document.getElementById('osend').addEventListener('click', function(){
+  if(otype === 'dine' && !tblIn.value){
+    document.getElementById('oerr').classList.add('on');
+    tblIn.focus();
+    return;
+  }
+  window.location.href = 'https://wa.me/201515973787?text=' + encodeURIComponent(orderText());
+});
 document.getElementById('cartGo').addEventListener('click', function(){
-  window.location.href = 'https://wa.me/201515973787';
+  if(!cart.n) return;
+  renderOrder();
+  document.getElementById('obg').classList.add('on');
+  document.getElementById('osheet').classList.add('on');
 });
 </script>
 </body>
