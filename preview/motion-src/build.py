@@ -788,7 +788,7 @@ function paint(){
     head.className = 'block-head';
     head.innerHTML = '<div class="kicker">' + sec.en + '</div>' +
       '<h2>' + sec.ar + '</h2>' +
-      '<p>' + sec.items.length + ' صنف · أسعار بالجنيه المصري</p>' +
+      '<p>' + sec.items.length + ' صنف</p>' +
       '<span class="diamond"></span>' +
       '<div class="chips"><span>' + sec.short + '</span><span>طازة كل يوم</span><span>يتعمل على مزاجك</span></div>';
     block.appendChild(head);
