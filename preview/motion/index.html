@@ -100,20 +100,41 @@
     box-shadow:0 4px 10px rgba(224,86,63,.25)}
   .block{scroll-margin-top:104px}
 
-  /* ---------------- hero video (added Dec 30, 2026) ---------------- */
-  .herovid{position:relative; margin:0 -16px 16px; border-radius:0 0 24px 24px; overflow:hidden;
-    background:#2b1710; aspect-ratio:16/9; box-shadow:0 14px 30px rgba(90,51,32,.18)}
-  .herovid video{width:100%; height:100%; object-fit:cover; display:block}
-  .herovid::after{content:''; position:absolute; inset:0; pointer-events:none; z-index:1;
-    background:linear-gradient(180deg, rgba(0,0,0,.14) 0%, rgba(0,0,0,0) 30%, rgba(255,249,238,.92) 100%)}
-  .vplay{position:absolute; inset:0; z-index:2; display:grid; place-items:center; cursor:pointer;
-    border:0; background:transparent; padding:0}
-  .vplay[hidden]{display:none}
-  .vplay i{width:56px; height:56px; border-radius:50%; background:rgba(255,255,255,.92); color:var(--brand);
-    display:grid; place-items:center; font-style:normal; font-size:19px; padding-inline-start:3px;
-    box-shadow:0 8px 18px rgba(0,0,0,.22)}
-  .herovid .vtip{position:absolute; inset-inline-start:10px; bottom:10px; z-index:2; font-size:10.5px;
-    font-weight:800; color:#fff; background:rgba(43,23,16,.5); border-radius:999px; padding:4px 10px}
+  /* ---------------- opening: the video is the entrance (Dec 30, 2026) ---------------- */
+  .opening{position:fixed; inset:0; z-index:9000; background:#241309; overflow:hidden;
+    display:grid; place-items:center; touch-action:manipulation; -webkit-user-select:none; user-select:none;
+    transition:opacity .62s cubic-bezier(.4,0,.2,1), transform .62s cubic-bezier(.4,0,.2,1)}
+  .opening.out{opacity:0; transform:translateY(-4%) scale(1.03); pointer-events:none}
+  .opening .ov{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block}
+  .opening .oshade{position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(72% 46% at 50% 40%, rgba(36,19,9,.06) 0%, rgba(36,19,9,.40) 58%, rgba(24,12,5,.88) 100%),
+      linear-gradient(180deg, rgba(24,12,5,.58) 0%, rgba(24,12,5,0) 30%, rgba(24,12,5,.74) 100%)}
+  .opening .oinner{position:relative; z-index:2; align-self:end; text-align:center; color:#fff;
+    padding:0 20px 74px; display:grid; justify-items:center}
+  .opening .oname{font-size:30px; font-weight:900; letter-spacing:-.6px; line-height:1.1;
+    text-shadow:0 3px 16px rgba(0,0,0,.7), 0 1px 2px rgba(0,0,0,.5)}
+  .opening .oyear{margin-top:10px; font-size:13.5px; font-weight:900; letter-spacing:2px; color:#2b1710;
+    background:linear-gradient(180deg,#ffe6a8,#f0c45d); border-radius:999px; padding:5px 18px;
+    box-shadow:0 8px 18px rgba(0,0,0,.38)}
+  .opening .oslogan{margin-top:12px; font-size:15px; font-weight:800; color:#fff6e6;
+    text-shadow:0 2px 12px rgba(0,0,0,.7)}
+  .opening .ohint{position:absolute; inset-inline:0; bottom:24px; z-index:2; text-align:center;
+    font-size:11px; font-weight:800; color:rgba(255,246,230,.82); letter-spacing:.3px}
+  .opening .obar{position:absolute; inset-inline:0; bottom:0; z-index:2; height:3px; background:rgba(255,255,255,.18)}
+  .opening .obar i{display:block; height:100%; width:0; background:linear-gradient(90deg,#f0c45d,#e0563f);
+    animation:oBar var(--dur,2600ms) linear forwards}
+  @keyframes oBar{to{width:100%}}
+  .opening .oinner > *{opacity:0; transform:translateY(10px); animation:oIn .7s cubic-bezier(.2,.7,.3,1) forwards}
+  .opening .oname{animation-delay:.10s}
+  .opening .oyear{animation-delay:.32s}
+  .opening .oslogan{animation-delay:.46s}
+  @keyframes oIn{to{opacity:1; transform:none}}
+  body.opening-lock{overflow:hidden}
+  @media (prefers-reduced-motion: reduce){
+    .opening .oinner > *{animation:none; opacity:1; transform:none}
+    .opening .obar i{animation:none; width:100%}
+  }
 
   /* ---------------- section blocks ---------------- */
   .wrap{max-width:430px; margin:0 auto; padding:0 12px}
@@ -375,6 +396,21 @@
 </head>
 <body>
 
+<div class="opening" id="opening" role="dialog" aria-modal="true" aria-label="مستر سموذي 2027">
+  <video class="ov" id="ov" muted loop playsinline autoplay preload="auto" poster="media/hero.jpg"
+         disablepictureinpicture aria-hidden="true" tabindex="-1">
+    <source src="media/hero.mp4" type="video/mp4">
+  </video>
+  <div class="oshade"></div>
+  <div class="oinner">
+    <div class="oname">مستر سموذي</div>
+    <div class="oyear">2027</div>
+    <div class="oslogan">طعم يرضي الكل</div>
+  </div>
+  <div class="ohint">دوس في أي مكان للدخول</div>
+  <div class="obar"><i></i></div>
+</div>
+
 <div class="bar">
   <div class="brand"><img id="barLogo" alt=""> مستر سموذي</div>
   <div class="tag">الوادي الجديد · الخارجة</div>
@@ -384,13 +420,6 @@
 <nav class="catbar" id="catbar" aria-label="أقسام المنيو"></nav>
 
 <section class="hero">
-  <div class="herovid" id="herovid">
-    <video id="hv" muted loop playsinline preload="none" poster="media/hero.jpg"
-           disablepictureinpicture aria-label="مستر سموذي">
-      <source src="media/hero.mp4" type="video/mp4">
-    </video>
-    <button class="vplay" id="vplay" type="button" aria-label="شغّل الفيديو" hidden><i>▶</i></button>
-  </div>
   <div class="fall" id="fall"></div>
   <div class="logo-wrap">
     <div class="halo"></div>
@@ -524,10 +553,11 @@ document.getElementById('barLogo').src = document.getElementById('heroLogo').src
 
 var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- falling fruit entrance ---------- */
-(function(){
+/* ---------- falling fruit entrance (starts when the opening lifts) ---------- */
+window.__fallStart = function(){
   var layer = document.getElementById('fall');
-  if(!layer || REDUCE) return;
+  if(!layer || REDUCE || layer.getAttribute('data-done')) return;
+  layer.setAttribute('data-done','1');
   var kinds = ['berry','orange','mint'];
   for(var i=0;i<8;i++){
     var el = document.createElement('i');
@@ -540,33 +570,46 @@ var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)')
     layer.appendChild(el);
   }
   setTimeout(function(){ if(layer && layer.parentNode) layer.parentNode.removeChild(layer); }, 4200);
-})();
+};
 
-/* ---------- hero video: بيتحمّل بس لما يبان، وبيحترم توفير البيانات ---------- */
+/* ---------- opening: the video is the entrance, the menu is one tap away ---------- */
 (function(){
-  var v = document.getElementById('hv');
-  var wrap = document.getElementById('herovid');
-  var btn = document.getElementById('vplay');
-  if(!v || !wrap) return;
+  var op = document.getElementById('opening');
+  if(!op) return;
+  var v = document.getElementById('ov');
   var conn = navigator.connection || {};
   var light = !!conn.saveData || /(^|-)2g$/.test(String(conn.effectiveType || ''));
-  function showBtn(){ if(btn) btn.hidden = false; }
-  function play(){
-    var p = v.play();
-    if(p && p.catch) p.catch(function(){ showBtn(); });
+  var videoOn = !REDUCE && !light;
+  var DUR = REDUCE ? 1000 : (light ? 1300 : 2600);
+  op.style.setProperty('--dur', DUR + 'ms');
+  document.body.classList.add('opening-lock');
+  var done = false;
+  function lift(){
+    if(done) return;
+    done = true;
+    op.classList.add('out');
+    document.body.classList.remove('opening-lock');
+    if(window.__fallStart) window.__fallStart();
+    setTimeout(function(){
+      try{ if(v){ v.pause(); v.removeAttribute('src'); v.load(); } }catch(e){}
+      if(op && op.parentNode) op.parentNode.removeChild(op);
+    }, 760);
   }
-  v.addEventListener('playing', function(){ if(btn) btn.hidden = true; });
-  v.addEventListener('error', showBtn);
-  if(btn) btn.addEventListener('click', function(){ btn.hidden = true; play(); });
-  if(REDUCE || light){ showBtn(); return; }
-  if('IntersectionObserver' in window){
-    var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){ play(); io.disconnect(); } });
-    }, {threshold:0.25});
-    io.observe(wrap);
-  } else {
-    play();
+  op.addEventListener('click', lift);
+  op.addEventListener('touchstart', lift, {passive:true});
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') lift();
+  }, {once:true});
+  if(v){
+    if(!videoOn){
+      v.removeAttribute('autoplay');
+    } else {
+      v.addEventListener('playing', function(){ op.classList.add('vid'); }, {once:true});
+      var p = v.play(); if(p && p.catch) p.catch(function(){});
+    }
   }
+  setTimeout(lift, DUR);
+  setTimeout(lift, 4200);   /* never hold the menu longer than this */
 })();
 
 /* ---------- build sections ---------- */
