@@ -188,6 +188,21 @@ HTML = r"""<!doctype html>
     .opening .obar i{animation:none; width:100%}
   }
 
+  /* ---------------- hero video, back on the page under the opening (Dec 30, 2026) ---------------- */
+  .herovid{position:relative; margin:0 -16px 16px; border-radius:0 0 24px 24px; overflow:hidden;
+    background:#2b1710; aspect-ratio:16/9; box-shadow:0 14px 30px rgba(90,51,32,.18)}
+  .herovid video{width:100%; height:100%; object-fit:cover; display:block}
+  .herovid::after{content:''; position:absolute; inset:0; pointer-events:none; z-index:1;
+    background:linear-gradient(180deg, rgba(0,0,0,.14) 0%, rgba(0,0,0,0) 30%, rgba(255,249,238,.92) 100%)}
+  .vplay{position:absolute; inset:0; z-index:2; display:grid; place-items:center; cursor:pointer;
+    border:0; background:transparent; padding:0}
+  .vplay[hidden]{display:none}
+  .vplay i{width:56px; height:56px; border-radius:50%; background:rgba(255,255,255,.92); color:var(--brand);
+    display:grid; place-items:center; font-style:normal; font-size:19px; padding-inline-start:3px;
+    box-shadow:0 8px 18px rgba(0,0,0,.22)}
+  .herovid .vtip{position:absolute; inset-inline-start:10px; bottom:10px; z-index:2; font-size:10.5px;
+    font-weight:800; color:#fff; background:rgba(43,23,16,.5); border-radius:999px; padding:4px 10px}
+
   /* ---------------- section blocks ---------------- */
   .wrap{max-width:430px; margin:0 auto; padding:0 12px}
   .block{margin:16px 0 0; border-radius:22px; background:var(--card); border:1px solid var(--line);
@@ -334,6 +349,12 @@ HTML = r"""<!doctype html>
     padding:12px; font:inherit; font-size:18px; font-weight:800; color:var(--ink); text-align:center;
     letter-spacing:2px}
   .sheet .fld input:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(224,86,63,.12)}
+  .sheet .fld textarea{width:100%; min-height:62px; max-height:132px; border:1.5px solid var(--line);
+    background:#fff; border-radius:12px; padding:10px 12px; font:inherit; font-size:14px; font-weight:700;
+    color:var(--ink); text-align:start; line-height:1.5; letter-spacing:0; resize:none; display:block}
+  .sheet .fld textarea::placeholder{color:#bda78f; font-weight:600; font-size:12.5px}
+  .sheet .fld textarea:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(224,86,63,.12)}
+  .sheet .fld .hint{display:block; margin-top:6px; font-size:10.5px; font-weight:800; color:var(--ink2); opacity:.7}
   .sheet .sum{margin-top:12px; border-top:1px solid var(--line); padding-top:9px}
   .sheet .sum .ln{display:flex; justify-content:space-between; gap:10px; font-size:11.5px; padding:2.5px 0}
   .sheet .sum .ln b{font-weight:800; white-space:nowrap}
@@ -472,6 +493,13 @@ HTML = r"""<!doctype html>
 <nav class="catbar" id="catbar" aria-label="أقسام المنيو"></nav>
 
 <section class="hero">
+  <div class="herovid" id="herovid">
+    <video id="hv" muted loop playsinline preload="none" poster="media/hero.jpg"
+           disablepictureinpicture aria-label="مستر سموذي">
+      <source src="media/hero.mp4" type="video/mp4">
+    </video>
+    <button class="vplay" id="vplay" type="button" aria-label="شغّل الفيديو" hidden><i>▶</i></button>
+  </div>
   <div class="fall" id="fall"></div>
   <div class="logo-wrap">
     <div class="halo"></div>
@@ -547,6 +575,12 @@ HTML = r"""<!doctype html>
     <label for="otblin">رقم الترابيزة</label>
     <input id="otblin" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off"
            maxlength="3" pattern="[0-9]*" placeholder="٧">
+  </div>
+  <div class="fld on" id="onote">
+    <label for="onotein">ملاحظة للمحل</label>
+    <textarea id="onotein" rows="2" maxlength="200" enterkeyhint="done"
+              placeholder="لو حد عايز حاجة: سكر زيادة، مفيش تلج، سخنة..."></textarea>
+    <span class="hint">اختياري</span>
   </div>
   <div class="sum" id="osum"></div>
   <p class="err" id="oerr"></p>
@@ -662,6 +696,33 @@ window.__fallStart = function(){
   }
   setTimeout(lift, DUR);
   setTimeout(lift, 4200);   /* never hold the menu longer than this */
+})();
+
+/* ---------- hero video on the page: بيتحمّل بس لما يبان، وبيحترم توفير البيانات ---------- */
+(function(){
+  var v = document.getElementById('hv');
+  var wrap = document.getElementById('herovid');
+  var btn = document.getElementById('vplay');
+  if(!v || !wrap) return;
+  var conn = navigator.connection || {};
+  var light = !!conn.saveData || /(^|-)2g$/.test(String(conn.effectiveType || ''));
+  function showBtn(){ if(btn) btn.hidden = false; }
+  function play(){
+    var p = v.play();
+    if(p && p.catch) p.catch(function(){ showBtn(); });
+  }
+  v.addEventListener('playing', function(){ if(btn) btn.hidden = true; });
+  v.addEventListener('error', showBtn);
+  if(btn) btn.addEventListener('click', function(){ btn.hidden = true; play(); });
+  if(REDUCE || light){ showBtn(); return; }
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ play(); io.disconnect(); } });
+    }, {threshold:0.25});
+    io.observe(wrap);
+  } else {
+    play();
+  }
 })();
 
 /* ---------- build sections ---------- */
@@ -917,6 +978,7 @@ var tblIn = document.getElementById('otblin');
 var nameIn = document.getElementById('ofnamein');
 var phoneIn = document.getElementById('ofphonein');
 var addrIn = document.getElementById('ofaddrin');
+var noteIn = document.getElementById('onotein');
 var OTYPES = {dine:{label:'صالة', name:1, table:1}, deliver:{label:'توصيل', name:1, phone:1, addr:1}, take:{label:'تيك اواي', name:1, phone:1}};
 function syncFields(){
   var t = OTYPES[otype] || OTYPES.take;
@@ -957,6 +1019,8 @@ function orderText(){
   if(t.phone) L.push('التليفون: ' + phoneIn.value.trim());
   if(t.addr) L.push('المكان: ' + addrIn.value.trim());
   if(t.table) L.push('رقم الترابيزة: ' + tblIn.value);
+  var nt = noteIn.value.trim();
+  if(nt) L.push('ملاحظة: ' + nt);
   L.push('');
   cart.lines.forEach(function(l){
     L.push('\u2022 ' + l.q + '\u00d7 ' + l.n + (l.s ? ' ' + l.s : '') + ' \u00b7 ' + money(l.p * l.q));
@@ -1005,6 +1069,7 @@ document.getElementById('osend').addEventListener('click', function(){
   }
   var waUrl = 'https://wa.me/201515973787?text=' + encodeURIComponent(orderText());
   recordOrder();
+  noteIn.value = '';
   setTimeout(function(){ window.location.href = waUrl; }, 220);
 });
 
@@ -1019,6 +1084,7 @@ function recordOrder(){
       phone: t.phone ? phoneIn.value.trim() : '',
       table: t.table ? tblIn.value : '',
       place: t.addr ? addrIn.value.trim() : '',
+      note: noteIn.value.trim(),
       items: cart.lines.map(function(l){
         return l.q + '\u00d7 ' + l.n + (l.s ? ' ' + l.s : '') + ' \u00b7 ' + (l.p * l.q);
       }).join(' | '),
