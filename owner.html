@@ -153,6 +153,8 @@ button:active{transform:scale(.985)}
 .ord .who{font-size:13px;font-weight:800;margin-top:6px}
 .ord .meta{font-size:12px;color:var(--soft);margin-top:2px}
 .ord .lines{font-size:12.5px;white-space:pre-wrap;margin-top:8px;background:#fffaf2;border:1px dashed var(--line);border-radius:11px;padding:9px 10px;line-height:1.6}
+.ord .note{font-size:12.5px;margin-top:8px;background:#fff4e2;border:1px solid #f3d7a8;border-radius:11px;padding:9px 10px;line-height:1.6;color:#6b4520;font-weight:700;white-space:pre-wrap}
+.ord .note b{display:block;font-size:10.5px;color:#a97c3e;font-weight:800;margin-bottom:3px;letter-spacing:.2px}
 .ord .tot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-weight:900;font-size:14px}
 .ord .acts{display:flex;gap:7px;margin-top:9px}
 .ord .acts button{flex:1;min-height:42px;font-size:12.5px;border-radius:11px}
@@ -186,7 +188,7 @@ button:active{transform:scale(.985)}
 <header class="hdr">
   <div class="brand"><b>لوحة المالك</b><small>مستر سموذي</small></div>
   <span class="pill no" id="status">مش متوصل</span>
-  <a class="iconbtn hide" id="siteLink" href="https://sayedamr-dev.github.io/mrsmoothie/preview/motion/" target="_blank" rel="noopener">الموقع</a>
+  <a class="iconbtn hide" id="siteLink" href="https://mrsmoothie.pages.dev/" target="_blank" rel="noopener">الموقع</a>
   <button class="iconbtn hide" id="logout">خروج</button>
 </header>
 
@@ -295,8 +297,8 @@ button:active{transform:scale(.985)}
   </section>
 
   <div class="foot">
-    <a href="https://sayedamr-dev.github.io/mrsmoothie/preview/motion/" target="_blank" rel="noopener">افتح الموقع</a>
-    · <a href="https://sayedamr-dev.github.io/mrsmoothie/admin.html">لوحة الأسعار القديمة</a>
+    <a href="https://mrsmoothie.pages.dev/" target="_blank" rel="noopener">افتح الموقع</a>
+    · <a href="https://mrsmoothie.pages.dev/admin.html">لوحة الأسعار القديمة</a>
   </div>
 </main>
 
@@ -311,7 +313,7 @@ button:active{transform:scale(.985)}
 
 var BACKEND = 'https://script.google.com/macros/s/AKfycbyOcyY6nvSsB3CvE1mJWfn0o4iURjUkoPkOBvchciihIL4CaHRy3mz0JV9CmFrFHryl/exec';
 var SKEY = 'ms-admin-session';
-var SITE = 'https://sayedamr-dev.github.io/mrsmoothie/preview/motion/';
+var SITE = 'https://mrsmoothie.pages.dev/';
 
 var state = {
   session: localStorage.getItem(SKEY) || '',
@@ -789,6 +791,7 @@ function renderOrders(){
         (o.table?' · ترابيزة '+esc(o.table):'')+'</div>' +
       (o.place?'<div class="meta">'+esc(o.place)+'</div>':'') +
       '<div class="lines">'+esc(o.items||'')+'</div>' +
+      (o.note?'<div class="note"><b>ملاحظة العميل</b>'+esc(o.note)+'</div>':'') +
       '<div class="tot"><span>الإجمالي</span><span>'+money(o.total)+'</span></div>' +
       '<div class="acts">' +
         (o.status!=='تم' ? '<button class="btn-green" data-st="تم">تم التسليم</button>' : '') +

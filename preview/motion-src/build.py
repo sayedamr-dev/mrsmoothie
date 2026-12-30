@@ -465,6 +465,24 @@ HTML = r"""<!doctype html>
     .card.live .art .drizzle, .card.live .art .crumb{animation:none !important}
     .card{opacity:1; transform:none}
   }
+  /* ---------------- wide screens (Dec 30, 2026): the phone layout above stays as it is ---------------- */
+  @media (min-width: 900px){
+    .wrap{max-width:1120px; padding:0 20px; display:grid;
+      grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; align-items:start}
+    .block{margin:0}
+    .grid{grid-template-columns:repeat(auto-fill, minmax(150px, 1fr))}
+    .hero{padding:26px 24px 34px}
+    .herovid{max-width:1000px; margin:0 auto 22px; border-radius:24px}
+    .catbar{justify-content:center}
+    .cart{max-width:1000px; margin-inline:auto}
+    .foot{max-width:1000px; margin:22px auto 0}
+  }
+  @media (min-width: 1280px){
+    .wrap{max-width:1240px; grid-template-columns:repeat(3, minmax(0,1fr))}
+    .herovid{max-width:1100px}
+    .cart{max-width:1100px}
+    .foot{max-width:1100px}
+  }
 </style>
 </head>
 <body>
