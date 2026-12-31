@@ -910,6 +910,24 @@
         "c1": "#D9A45C",
         "c2": "#F6D8A8",
         "g": "mango"
+      },
+      {
+        "n": "وافل كونو ",
+        "p": [
+          50
+        ],
+        "c1": "#E0A66B",
+        "c2": "#F6DFC4",
+        "img": "https://mrsmoothie.pages.dev/uploads/20261231-143408-374.jpg"
+      },
+      {
+        "n": "وافل كونو ايس كريم",
+        "p": [
+          75
+        ],
+        "c1": "#E0A66B",
+        "c2": "#F6DFC4",
+        "img": "https://mrsmoothie.pages.dev/uploads/20261231-143515-575.jpg"
       }
     ]
   },
