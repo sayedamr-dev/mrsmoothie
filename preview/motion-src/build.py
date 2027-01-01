@@ -641,17 +641,18 @@ var MENU_URL = '../../menu.json';
 /* أسماء الأقسام زي ما صاحب المكان سماها (Dec 30, 2026).
    fruit-salad و waffle بيتجمعوا في قسم واحد: الحلو */
 var CAT = {
-  'ice-coffee':   {label:'القهوة'},
-  'hot-drinks':   {label:'مشروب ساخن'},
+  'ice-coffee':   {label:'قهوة'},
+  'hot-drinks':   {label:'مشروبات ساخنة'},
   'herbs':        {label:'أعشاب'},
-  'fresh-juices': {label:'عصائر فريش'},
+  'fresh-juices': {label:'عصاير فريش'},
   'smoothie':     {label:'سموذي'},
   'milkshake':    {label:'ميلك شيك'},
+  'cold-drinks':  {label:'مشروبات باردة'},
   'rice-pudding': {label:'رز بلبن'},
   'belila':       {label:'بليلة'},
   'fruit-salad':  {label:'الحلو', group:'sweets', en:'SWEETS'},
   'waffle':       {label:'الحلو', group:'sweets', en:'SWEETS'},
-  'cans':         {label:'كنزات'}
+  'cans':         {label:'كانزات'}
 };
 
 function applyCats(list){
