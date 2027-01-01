@@ -45,6 +45,7 @@ sections_js = json.dumps([{
     'slug': s['slug'], 'ar': s['ar'], 'en': s['en'], 'short': s['short'],
     'tint': s['tint'], 'art': s['art'],
     'items': [{'n': it['n'], 'p': it['p'], 'c1': it['c1'], 'c2': it['c2'],
+               'pl': it.get('pl'), 'opt': it.get('opt'),
                'ph': PHOTOS.get(s['slug'], {}).get(it['n'].strip(), '')} for it in s['items']]
 } for s in menu], ensure_ascii=False)
 
@@ -352,6 +353,11 @@ HTML = r"""<!doctype html>
   .sheet .prices button{flex:1; border:1.5px solid var(--line); background:#fff; border-radius:12px;
     padding:11px 8px; font:inherit; font-size:12px; font-weight:800; color:var(--ink)}
   .sheet .prices button.on{border-color:var(--brand); background:#fff1ec; color:var(--brand)}
+  .sheet .opts{display:none; flex-wrap:wrap; gap:8px; margin:0 0 12px}
+  .sheet .opts.on{display:flex}
+  .sheet .opts button{border:1.5px solid var(--line); background:#fff; border-radius:999px;
+    padding:9px 14px; font:inherit; font-size:12px; font-weight:800; color:var(--ink)}
+  .sheet .opts button.on{border-color:var(--brand); background:#fff1ec; color:var(--brand)}
   .sheet .addbtn{width:100%; margin-top:12px; border:0; border-radius:14px; padding:14px; font:inherit;
     font-size:13px; font-weight:800; color:#fff; background:linear-gradient(180deg,#ff8a5c,#e0563f);
     box-shadow:0 8px 18px rgba(224,86,63,.28)}
@@ -584,6 +590,7 @@ HTML = r"""<!doctype html>
   <h3 id="shName">—</h3>
   <p class="sub" id="shCat">—</p>
   <div class="prices" id="shPrices"></div>
+  <div class="opts" id="shOpts"></div>
   <button class="addbtn" id="shAdd">ضيفه للسلة</button>
 </div>
 
@@ -976,7 +983,8 @@ function openSheet(sec, it, card){
   addBtn.textContent = 'ضيفه للسلة';
   (it.p||[]).forEach(function(p, i){
     var b = document.createElement('button');
-    b.textContent = (i===0?'وسط':'كبير') + ' · ' + money(p);
+    var lab = (it.pl && it.pl[i]) ? it.pl[i] : (i===0?'وسط':'كبير');
+    b.textContent = lab + ' · ' + money(p);
     if(i===0) b.className = 'on';
     b.addEventListener('click', function(){
       cur.size = i;
@@ -985,6 +993,25 @@ function openSheet(sec, it, card){
     });
     box.appendChild(b);
   });
+  var obox = document.getElementById('shOpts');
+  obox.innerHTML = '';
+  cur.flavor = '';
+  if(it.opt && it.opt.length){
+    obox.classList.add('on');
+    it.opt.forEach(function(f){
+      var c = document.createElement('button');
+      c.type = 'button';
+      c.textContent = f;
+      c.addEventListener('click', function(){
+        var was = c.classList.contains('on');
+        obox.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); });
+        if(was){ cur.flavor = ''; } else { c.classList.add('on'); cur.flavor = f; }
+      });
+      obox.appendChild(c);
+    });
+  } else {
+    obox.classList.remove('on');
+  }
   document.getElementById('sbg').classList.add('on');
   document.getElementById('sheet').classList.add('on');
 }
@@ -997,12 +1024,16 @@ document.getElementById('sclose').addEventListener('click', closeSheet);
 document.getElementById('shAdd').addEventListener('click', function(){
   if(!cur || !hasPrice(cur.it)) return;
   var price = (cur.it.p && cur.it.p[cur.size||0]) || 0;
-  var sizeName = (cur.it.p && cur.it.p.length > 1) ? (cur.size ? 'كبير' : 'وسط') : '';
+  var sizeName = '';
+  if(cur.it.p && cur.it.p.length > 1){
+    sizeName = (cur.it.pl && cur.it.pl[cur.size||0]) ? cur.it.pl[cur.size||0] : (cur.size ? 'كبير' : 'وسط');
+  }
+  var flavor = cur.flavor || '';
   var line = null;
   for(var i=0;i<cart.lines.length;i++){
-    if(cart.lines[i].n === cur.it.n && cart.lines[i].s === sizeName){ line = cart.lines[i]; break; }
+    if(cart.lines[i].n === cur.it.n && cart.lines[i].s === sizeName && (cart.lines[i].f||'') === flavor){ line = cart.lines[i]; break; }
   }
-  if(line){ line.q++; } else { cart.lines.push({n:cur.it.n, s:sizeName, p:price, q:1}); }
+  if(line){ line.q++; } else { cart.lines.push({n:cur.it.n, s:sizeName, f:flavor, p:price, q:1}); }
   cart.n++; cart.total += price;
   var c = document.getElementById('cart');
   c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
@@ -1041,7 +1072,7 @@ function renderOrder(){
   cart.lines.forEach(function(l){
     var row = document.createElement('div');
     row.className = 'ln';
-    row.innerHTML = '<span>' + l.q + '\u00d7 ' + l.n + (l.s ? ' ' + l.s : '') + '</span><b>' + money(l.p * l.q) + '</b>';
+    row.innerHTML = '<span>' + l.q + '\u00d7 ' + l.n + (l.s ? ' ' + l.s : '') + (l.f ? ' · ' + l.f : '') + '</span><b>' + money(l.p * l.q) + '</b>';
     box.appendChild(row);
   });
   var tot = document.createElement('div');
@@ -1062,7 +1093,7 @@ function orderText(){
   if(nt) L.push('ملاحظة: ' + nt);
   L.push('');
   cart.lines.forEach(function(l){
-    L.push('\u2022 ' + l.q + '\u00d7 ' + l.n + (l.s ? ' ' + l.s : '') + ' \u00b7 ' + money(l.p * l.q));
+    L.push('\u2022 ' + l.q + '\u00d7 ' + l.n + (l.s ? ' ' + l.s : '') + (l.f ? ' \u00b7 ' + l.f : '') + ' \u00b7 ' + money(l.p * l.q));
   });
   L.push('');
   L.push('الإجمالي: ' + money(cart.total));
@@ -1164,6 +1195,8 @@ function menuFromJson(menu){
       items.push({
         n: it.n,
         p: it.p || [],
+        pl: it.pl || null,
+        opt: it.opt || null,
         c1: it.c1 || '#E0A66B',
         c2: it.c2 || '#F6DFC4',
         ph: it.img ? it.img : (PHOTO_MAP[key] || '')
